@@ -1321,6 +1321,7 @@ export interface ZodArray<T extends core.SomeType = core.$ZodType>
   nonempty(params?: string | core.$ZodCheckMinLengthParams): this;
   max(maxLength: number, params?: string | core.$ZodCheckMaxLengthParams): this;
   length(len: number, params?: string | core.$ZodCheckLengthEqualsParams): this;
+  unique(params?: string | core.$ZodCheckUniqueItemsParams<core.output<T>>): this;
 
   unwrap(): T;
   "~standard": ZodStandardSchemaWithJSON<this>;
@@ -1343,6 +1344,9 @@ export const ZodArray: core.$constructor<ZodArray> = /*@__PURE__*/ core.$constru
     },
     length(n, params) {
       return this.check(checks.length(n, params));
+    },
+    unique(params) {
+      return this.check(checks.uniqueItems(params));
     },
     unwrap() {
       return this.element;
