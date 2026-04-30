@@ -1266,6 +1266,63 @@ export const $ZodCheckOverwrite: core.$constructor<$ZodCheckOverwrite> = /*@__PU
 //     };
 //   });
 
+/////////////////////////////////////
+/////    $ZodCheckUniqueItems    /////
+/////////////////////////////////////
+export interface $ZodCheckUniqueItemsDef<T = unknown> extends $ZodCheckDef {
+  check: "unique_items";
+  by?: ((item: T) => unknown) | undefined;
+}
+
+export interface $ZodCheckUniqueItemsInternals<T = unknown> extends $ZodCheckInternals<T[]> {
+  def: $ZodCheckUniqueItemsDef<T>;
+  issc: errors.$ZodIssueCustom;
+}
+
+export interface $ZodCheckUniqueItems<T = unknown> extends $ZodCheck<T[]> {
+  _zod: $ZodCheckUniqueItemsInternals<T>;
+}
+
+export const $ZodCheckUniqueItems: core.$constructor<$ZodCheckUniqueItems> = /*@__PURE__*/ core.$constructor(
+  "$ZodCheckUniqueItems",
+  (inst, def) => {
+    $ZodCheck.init(inst, def);
+
+    inst._zod.def.when ??= (payload) => {
+      const val = payload.value;
+      return Array.isArray(val);
+    };
+
+    inst._zod.check = (payload) => {
+      const input = payload.value;
+      const seen = new Map<unknown, number>();
+      const duplicates: Set<unknown> = new Set();
+
+      for (let i = 0; i < input.length; i++) {
+        const item = input[i];
+        const key = def.by ? def.by(item) : item;
+
+        if (seen.has(key)) {
+          duplicates.add(key);
+        } else {
+          seen.set(key, i);
+        }
+      }
+
+      if (duplicates.size > 0) {
+        const duplicatesArray = Array.from(duplicates);
+        payload.issues.push({
+          code: "custom",
+          params: { duplicates: duplicatesArray },
+          input,
+          inst,
+          continue: !def.abort,
+        });
+      }
+    };
+  }
+);
+
 export type $ZodChecks =
   | $ZodCheckLessThan
   | $ZodCheckGreaterThan
@@ -1281,7 +1338,8 @@ export type $ZodChecks =
   | $ZodCheckStringFormat
   | $ZodCheckProperty
   | $ZodCheckMimeType
-  | $ZodCheckOverwrite;
+  | $ZodCheckOverwrite
+  | $ZodCheckUniqueItems;
 
 export type $ZodStringFormatChecks =
   | $ZodCheckRegex

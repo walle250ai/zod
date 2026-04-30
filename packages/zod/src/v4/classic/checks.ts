@@ -28,5 +28,7 @@ export {
   _toLowerCase as toLowerCase,
   _toUpperCase as toUpperCase,
   _slugify as slugify,
+  _uniqueItems as uniqueItems,
   type $RefinementCtx as RefinementCtx,
+  type $ZodCheckUniqueItemsParams as ZodCheckUniqueItemsParams,
 } from "../core/index.js";

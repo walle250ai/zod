@@ -1819,3 +1819,17 @@ export function _stringFormat<Format extends string>(
   const inst = new Class(def);
   return inst as any;
 }
+
+export type $ZodCheckUniqueItemsParams<T = unknown> = CheckParams<checks.$ZodCheckUniqueItems<T>, "when">;
+
+// @__NO_SIDE_EFFECTS__
+export function _uniqueItems<T = unknown>(
+  params?: string | $ZodCheckUniqueItemsParams<T>
+): checks.$ZodCheckUniqueItems<T> {
+  const norm = util.normalizeParams(params);
+  norm.error ??= () => "Array must contain unique values";
+  return new checks.$ZodCheckUniqueItems({
+    check: "unique_items",
+    ...norm,
+  } as any) as checks.$ZodCheckUniqueItems<T>;
+}
